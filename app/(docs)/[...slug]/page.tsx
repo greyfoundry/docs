@@ -19,7 +19,7 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const page = getPage(slug);
   const { body: MDX, toc } = await page.data.load();
-  return <DocsPage toc={toc}><DocsTitle>{page.data.title}</DocsTitle><DocsDescription>{page.data.description}</DocsDescription><DocsBody id="main-content"><MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} /></DocsBody></DocsPage>;
+  return <DocsPage toc={toc}><DocsTitle>{page.data.title}</DocsTitle><DocsDescription>{page.data.description}</DocsDescription><DocsBody id="main-content" tabIndex={-1}><MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} /></DocsBody></DocsPage>;
 }
 
 export function generateStaticParams() {
