@@ -1,6 +1,6 @@
 # Shared Fumadocs portal
 
-**Status:** application and importer implemented; deployment qualification in progress.
+**Status:** central application, domain, weekly schedule and manual rebuild deployed and verified; source-content cutover remains separate.
 **Updated:** 2026-12-27.
 
 This design supersedes the mixed Mintlify/GitHub Pages reverse proxy and central-registry discovery PR design. The central repository is public. Private repositories are out of scope for now.

@@ -1,4 +1,5 @@
 import { validateManifest, validateProjectPaths } from './contract.mjs';
+import { readSourceArchive } from './source-archive.mjs';
 
 const limit = 5 * 1024 * 1024;
 const isSafePath = path => typeof path === 'string' && /^[A-Za-z0-9_./-]+$/.test(path) && !path.split('/').some(part => !part || part === '.' || part === '..');
@@ -58,6 +59,9 @@ export async function importProjects({ api = githubJSON, overrides = {}, owner =
     validateProjectPaths(manifests);
     const tree = await api(`${prefix}/git/trees/${revision}?recursive=1`);
     if (!tree || !Array.isArray(tree.tree) || tree.truncated) throw new Error(`Incomplete source inventory: ${repo.full_name}`);
+    // One immutable archive avoids one REST request per page/asset and its
+    // unauthenticated API rate limit. Fixture APIs still supply individual blobs.
+    const archive = api === githubJSON ? await readSourceArchive(repo.full_name, revision, manifest) : null;
     const docPrefix = `${manifest.contentDirectory}/`;
     const assetPrefix = manifest.assetsDirectory ? `${manifest.assetsDirectory}/` : null;
     let pageCount = 0;
@@ -71,10 +75,10 @@ export async function importProjects({ api = githubJSON, overrides = {}, owner =
       if (entry.type !== 'blob' || entry.mode === '120000') throw new Error(`Unsupported source link: ${repo.full_name}/${entry.path}`);
       const relative = entry.path.slice((isAsset ? assetPrefix : docPrefix).length);
       if (!isSafePath(relative)) throw new Error(`Unsupported source path: ${repo.full_name}/${entry.path}`);
-      if (isAsset && !/\.(?:svg|png|jpe?g|webp|gif|avif|ico|woff2?|ttf|otf|pdf|txt|md)$/i.test(relative)) throw new Error(`Unsupported public asset type: ${relative}`);
+      if (isAsset && !/\.(?:svg|png|jpe?g|webp|gif|avif|ico|woff2?|ttf|otf|pdf|txt|md)$/i.test(relative) && !/(^|\/)(LICENSE|NOTICE)$/.test(relative)) throw new Error(`Unsupported public asset type: ${relative}`);
       if (entry.size > limit) throw new Error(`Oversized source file: ${entry.path}`);
-      const file = await api(`${prefix}/git/blobs/${entry.sha}`);
-      const bytes = decodeFile(file, entry.path);
+      const bytes = archive ? archive.get(entry.path) : decodeFile(await api(`${prefix}/git/blobs/${entry.sha}`), entry.path);
+      if (!bytes || (archive && bytes.length !== entry.size)) throw new Error(`Incomplete source archive file: ${entry.path}`);
       const output = `${manifest.path}/${relative}`;
       if (isDoc) {
         if (pages.has(output)) throw new Error(`Duplicate source output: ${output}`);
