@@ -1,0 +1,45 @@
+name: Rebuild documentation
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: request-documentation-rebuild
+  cancel-in-progress: false
+
+jobs:
+  request-rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request a main-branch Vercel deployment
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (process.env.GITHUB_REF !== 'refs/heads/main') {
+            throw new Error('Production rebuild requests must run from main.');
+          }
+          const raw = process.env.VERCEL_DEPLOY_HOOK;
+          if (!raw) throw new Error('Configure the VERCEL_DEPLOY_HOOK Actions secret after connecting the central Vercel project.');
+          const url = new URL(raw);
+          if (url.protocol !== 'https:' || url.hostname !== 'api.vercel.com' || url.port
+            || url.username || url.password || url.hash
+            || !/^\/v1\/integrations\/deploy\/[^/]+\/[^/]+$/.test(url.pathname)) {
+            throw new Error('The configured secret must be a valid Vercel Deploy Hook URL.');
+          }
+          // Re-qualify source-only changes without reusing a stale generated content tree.
+          url.searchParams.set('buildCache', 'false');
+          let response;
+          try {
+            response = await fetch(url, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20_000) });
+          } catch {
+            throw new Error('Vercel Deploy Hook request failed; inspect service status and secret configuration.');
+          }
+          if (!response.ok) throw new Error(`Vercel declined the rebuild request (HTTP ${response.status}).`);
+          const result = await response.json();
+          if (!result.job?.id) throw new Error('Vercel did not return a deployment job identifier.');
+          console.log(`Requested Vercel deployment job ${result.job.id}. Check Vercel for build completion; this confirms the request only.`);
+          NODE

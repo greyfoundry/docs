@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/greyfoundry/docs/main/manifest.schema.json",
+  "title": "Greyfoundry documentation manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "path", "description", "contentDirectory", "enabled"],
+  "properties": {
+    "$schema": { "const": "https://raw.githubusercontent.com/greyfoundry/docs/main/manifest.schema.json" },
+    "schemaVersion": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "not": { "enum": ["api", "assets", "index", "robots", "sitemap", "favicon"] }
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "\\S" },
+    "contentDirectory": { "$ref": "#/definitions/directory" },
+    "assetsDirectory": { "$ref": "#/definitions/directory" },
+    "enabled": { "type": "boolean" }
+  },
+  "definitions": {
+    "directory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?!\\.{1,2}(?:/|$))(?!.*?/\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+    }
+  }
+}

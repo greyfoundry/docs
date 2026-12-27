@@ -1,0 +1,14 @@
+{
+  "name": "@greyfoundry/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Greyfoundry shared documentation contract and coordination starter",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test",
+    "check": "npm run validate && npm test"
+  },
+  "devDependencies": { "ajv": "8.21.0" }
+}

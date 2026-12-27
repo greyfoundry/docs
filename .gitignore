@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.source/
+.vercel/
+.generated/
+.env*
+!.env.example
+docs-router-plan.md
