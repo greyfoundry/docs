@@ -53,6 +53,8 @@ The Deploy Hook URL belongs in the GitHub Actions secret `VERCEL_DEPLOY_HOOK` an
 
 Project maintainers own their content and manifests. The central implementation owns the app, importer, homepage, search, Vercel job/hook, and domain. Projects share one production documentation application.
 
+The portal self-hosts the Manrope typeface, copyright 2018 The Manrope Project Authors, under the SIL Open Font License 1.1. Its unchanged copyright and license notice ships at [`/assets/licenses/manrope.txt`](public/assets/licenses/manrope.txt).
+
 ## Develop and validate
 
 Requires Node.js 24 and npm:
