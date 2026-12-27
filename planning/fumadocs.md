@@ -57,7 +57,7 @@ Keep authored content in its project repository. Create a clean generated conten
 - Ignore host configuration files, lockfiles, executable source files, and caches.
 - Exclude the declared asset directory from page discovery when it is nested inside the content directory, so asset licenses/readmes do not become documentation pages.
 - Copy the declared public assets to the `/diszig/` asset namespace, preserving relative paths.
-- Prefix internal page links with `/diszig` and asset links with `/diszig/`. Source agents normalize these links; the importer must validate them, rather than perform blind string replacements.
+- Prefix internal page links with `/diszig` and asset links with `/diszig/`. Source repositories provide normalized links; the importer must validate them, rather than perform blind string replacements.
 - Keep stable page paths and all substantive authored content during migration.
 - Use plain Markdown or approved central Fumadocs components. Register shared components centrally; do not import repository-local code that will not exist in the central app.
 - Record source commit IDs in deployment provenance and use them for stable source/edit links.
@@ -100,10 +100,10 @@ Rollback means restoring the exact previously built Vercel deployment. Rebuildin
 
 ## Implementation order and acceptance
 
-1. [x] Create public `greyfoundry/docs` and publish the shared contract and agent prompts.
+1. [x] Create public `greyfoundry/docs` and publish the shared contract and project onboarding documentation.
 2. [ ] Scaffold one Next.js/Fumadocs app, root homepage, project switcher and project routes; pin compatible versions.
 3. [ ] Implement the public-repository importer and schema/path/content validation. Test pagination, commit pinning, no-manifest repositories, disabled manifests, collisions and incomplete scans.
-4. [ ] Prepare Diszig/Taviolo content through their source-agent draft PRs. Qualify the exact draft commits in a central preview before merging source changes that would break existing hosting.
+4. [ ] Prepare Diszig/Taviolo content through draft PRs in their source repositories. Qualify the exact draft commits in a central preview before merging source changes that would break existing hosting.
 5. [ ] Test homepage, both project sections, assets, deep-link reloads, search, canonical metadata, mobile/keyboard behavior and 404s.
 6. [ ] Connect the central Vercel project; create a main-branch Deploy Hook; configure the manual trigger and native weekly job.
 7. [ ] Attach `docs.greyfoundry.dev`, apply the required DNS record, and verify the production deployment.

@@ -6,7 +6,7 @@ One Next.js/Fumadocs app will render documentation from participating public Gre
 
 ## Current status
 
-This repository currently contains the refined architecture, version 1 manifest contract, validation, and ready-to-copy agent handoffs. The Fumadocs app, content importer, Vercel deployment, weekly job, and domain connection are **not implemented or configured yet**. The manual rebuild workflow is included but needs a real Vercel Deploy Hook secret before it can run successfully.
+This repository currently contains the refined architecture, version 1 manifest contract, validation, and project onboarding documentation. The Fumadocs app, content importer, Vercel deployment, weekly job, and domain connection are **not implemented or configured yet**. The manual rebuild workflow is included but needs a real Vercel Deploy Hook secret before it can run successfully.
 
 ## Project manifest
 
@@ -41,15 +41,13 @@ Every build discovers the current source manifests and pins each source to one c
 
 The Deploy Hook URL belongs in the GitHub Actions secret `VERCEL_DEPLOY_HOOK` and the Vercel job's server environment. Never put it in a manifest, public page, or `NEXT_PUBLIC_*` variable. The hook targets this repository's `main` branch. A successful hook request means deployment was requested, not that deployment succeeded.
 
-## Coordination
+## Documentation
 
 - [Refined architecture and implementation steps](planning/fumadocs.md)
-- [Shared source-content contract](handoffs/README.md)
-- [Prompt for the Diszig agent](handoffs/diszig.md)
-- [Prompt for the Taviolo agent](handoffs/taviolo.md)
+- [Project onboarding and source-content contract](CONTRIBUTING.md)
 - [Manifest JSON Schema](manifest.schema.json)
 
-The source agents prepare content and manifests. The central implementation owns the app, importer, homepage, search, Vercel job/hook, and domain. Avoid creating a separate production docs app for each project.
+Project maintainers own their content and manifests. The central implementation owns the app, importer, homepage, search, Vercel job/hook, and domain. Projects share one production documentation application.
 
 ## Validate the contract
 
@@ -61,4 +59,4 @@ npm run check
 npm run validate -- --manifest /absolute/path/to/project/.greyfoundry/docs.json
 ```
 
-These commands validate manifests and contract rules; they are not a Fumadocs build or deployment check. The files in `examples/` illustrate the handoff contract; their source directories have not been imported or qualified here.
+These commands validate manifests and contract rules; they are not a Fumadocs build or deployment check. The files in `examples/` illustrate the manifest contract; their source directories have not been imported or qualified here.
