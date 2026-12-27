@@ -69,9 +69,13 @@ test('unknown paths return real 404s and project assets resolve', async ({ page,
   }
 });
 
-test('portable documentation tabs support keyboard navigation', async ({ page }) => {
+test('portable documentation supports skip-link focus and keyboard tabs', async ({ page }) => {
   test.skip(empty);
   await page.goto('/taviolo/guide');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('a.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
   const rootTab = page.getByRole('tab', { name: 'Repository root', exact: true });
   const docsTab = page.getByRole('tab', { name: 'Inside docs', exact: true });
   await expect(rootTab).toHaveAttribute('aria-selected', 'true');
