@@ -2,11 +2,13 @@
 
 The shared documentation home for Greyfoundry, intended for **https://docs.greyfoundry.dev**.
 
-One Next.js/Fumadocs app will render documentation from participating public Greyfoundry repositories. Each project opts in with `.greyfoundry/docs.json`; its content stays in its own repository and appears at `/{path}`. The root page is a searchable project directory.
+One Next.js/Fumadocs app renders documentation from participating public Greyfoundry repositories. Each project opts in with `.greyfoundry/docs.json`; its content stays in its own repository and appears at `/{path}`. The root page is a searchable project directory.
 
 ## Current status
 
-This repository currently contains the refined architecture, version 1 manifest contract, validation, and project onboarding documentation. The Fumadocs app, content importer, Vercel deployment, weekly job, and domain connection are **not implemented or configured yet**. The manual rebuild workflow is included but needs a real Vercel Deploy Hook secret before it can run successfully.
+The application includes the root homepage, responsive project directory, Fumadocs sections, shared search, source importer, manifest validation, and authenticated rebuild handler. The homepage links only to projects with an imported index page; before projects opt in it displays an empty state. Live deployment, DNS, hook secrets and the weekly job require the Vercel setup described below.
+
+During migration, existing `/diszig` URLs continue to use the verified Mintlify origin while the homepage stays on Fumadocs. This compatibility route and its provider asset routes are automatically omitted as soon as Diszig appears in the imported catalogue. It does not create a homepage listing or replace the manifest-based publication flow.
 
 ## Project manifest
 
@@ -27,7 +29,7 @@ Place this file at `.greyfoundry/docs.json` on the source repository's default b
 
 The directories must exist in that repository. `assetsDirectory` is optional. Paths are relative to the repository root. `path` is one lowercase, kebab-case URL segment without a leading slash. Disabled manifests do not publish content.
 
-The importer will copy Markdown/MDX and Fumadocs `meta.json` navigation under the project's path, and public assets under the same prefix. For example, `docs/public/logo.svg` becomes `/diszig/logo.svg`. A source `index.mdx` becomes `/diszig`. The source repository and revision are inferred by discovery, not claimed by the manifest.
+The importer copies Markdown/MDX and Fumadocs `meta.json` navigation under the project's path, and public assets under the same prefix. For example, `docs/public/logo.svg` becomes `/diszig/logo.svg`. A source `index.mdx` becomes `/diszig`. The source repository and revision are inferred by discovery, not claimed by the manifest.
 
 Only public Greyfoundry repositories participate initially. No central list of projects needs manual updates. Source-repository review controls publication: a valid enabled manifest merged to the default branch is included on the next successful rebuild.
 
@@ -36,6 +38,8 @@ Only public Greyfoundry repositories participate initially. No central list of p
 - **Weekly:** a native Vercel scheduled job calls this project's private Deploy Hook; the proposed schedule is Monday at 03:17 UTC, subject to platform scheduling jitter.
 - **Manual:** run **Rebuild documentation** in this repository's Actions tab, selecting `main`.
 - **Central app changes:** normal Vercel Git integration builds changes to this repository.
+
+The weekly job targets `/api/rebuild`, which rejects requests without a matching `Authorization: Bearer <CRON_SECRET>` header. Set `CRON_SECRET` and `VERCEL_DEPLOY_HOOK` in Vercel's Production environment. Previews cannot enqueue production rebuilds. The handler reports a queued deployment, not completed publication.
 
 Every build discovers the current source manifests and pins each source to one commit before importing files. A failed or incomplete discovery/build must leave the last successful deployment serving traffic. Discovery runs on every build even when the central commit did not change.
 
@@ -49,14 +53,21 @@ The Deploy Hook URL belongs in the GitHub Actions secret `VERCEL_DEPLOY_HOOK` an
 
 Project maintainers own their content and manifests. The central implementation owns the app, importer, homepage, search, Vercel job/hook, and domain. Projects share one production documentation application.
 
-## Validate the contract
+## Develop and validate
 
 Requires Node.js 24 and npm:
 
 ```sh
 npm ci
 npm run check
+npm run build
+npm run typecheck
+npm run dev
 npm run validate -- --manifest /absolute/path/to/project/.greyfoundry/docs.json
 ```
 
-These commands validate manifests and contract rules; they are not a Fumadocs build or deployment check. The files in `examples/` illustrate the manifest contract; their source directories have not been imported or qualified here.
+`npm run dev` and `npm run build` discover current public sources before compiling. An optional `DOCS_GITHUB_TOKEN` can increase the GitHub API rate limit; no source-access token is required for public repositories. Discovery failures stop the build. Generated content, public asset copies and source provenance live in `.generated/` and `public/_projects/` and are not committed.
+
+`npm run test:browser` runs desktop and mobile tests against local test sources. Set `DOCS_TEST_FIXTURE=empty` to check the no-projects state. Test sources are forbidden in Vercel deployments. `DOCS_SOURCE_OVERRIDES` accepts a JSON object mapping a public repository's full name to an immutable commit for local/preview qualification; overrides are forbidden in production.
+
+The files in `examples/` illustrate the manifest contract; a valid example alone does not publish a project. Actual source directories, compilation and rendered pages must pass integration checks.

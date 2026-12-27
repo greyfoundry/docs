@@ -26,4 +26,4 @@ The central build discovers manifests on public repositories' default branches e
 
 ## Validation status
 
-The published schema and validator cover the manifest contract only. The central app and importer are still pending. Renderer, search and deployed behavior require a real Fumadocs integration check before they can be considered verified.
+The schema and validator cover the manifest contract. The shared application and importer provide the rendering and integration checks. `npm run check` validates the contract and import/rebuild behavior, `npm run build` compiles current sources, and `npm run test:browser` checks desktop/mobile navigation and search with local test sources. New source content still requires qualification in a real Fumadocs preview before publication.

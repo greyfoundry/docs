@@ -15,7 +15,7 @@ test('rejects unsupported versions and obsolete provider configuration', () => {
 });
 
 test('rejects reserved, nested, and malformed URL paths', () => {
-  for (const path of ['api', '_next', '.well-known', 'assets', 'favicon', '/diszig', 'a/b', 'UPPER', 'a--b']) {
+  for (const path of ['api', '_next', '.well-known', 'assets', 'favicon', 'mintlify-assets', '/diszig', 'a/b', 'UPPER', 'a--b']) {
     assert.throws(() => validateManifest({ ...example, path }), path);
   }
 });
