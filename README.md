@@ -6,7 +6,7 @@ One Next.js/Fumadocs app renders documentation from participating public Greyfou
 
 ## Current status
 
-The application includes the root homepage, responsive project directory, Fumadocs sections, shared search, source importer, manifest validation, and authenticated rebuild handler. The homepage links only to projects with an imported index page; before projects opt in it displays an empty state. Live deployment, DNS, hook secrets and the weekly job require the Vercel setup described below.
+The application is deployed at [docs.greyfoundry.dev](https://docs.greyfoundry.dev) from the `docs` project in the GreyFoundry Vercel team. It includes the root homepage, responsive project directory, Fumadocs sections, shared search, source importer, manifest validation, and authenticated rebuild handler. The homepage links only to projects with an imported index page; before projects opt in it displays an empty state.
 
 During migration, existing `/diszig` URLs continue to use the verified Mintlify origin while the homepage stays on Fumadocs. This compatibility route and its provider asset routes are automatically omitted as soon as Diszig appears in the imported catalogue. It does not create a homepage listing or replace the manifest-based publication flow.
 
@@ -41,7 +41,7 @@ Only public Greyfoundry repositories participate initially. No central list of p
 
 The weekly job targets `/api/rebuild`, which rejects requests without a matching `Authorization: Bearer <CRON_SECRET>` header. Set `CRON_SECRET` and `VERCEL_DEPLOY_HOOK` in Vercel's Production environment. Previews cannot enqueue production rebuilds. The handler reports a queued deployment, not completed publication.
 
-Every build discovers the current source manifests and pins each source to one commit before importing files. A failed or incomplete discovery/build must leave the last successful deployment serving traffic. Discovery runs on every build even when the central commit did not change.
+Every build discovers the current source manifests and pins each source to one commit before importing files. Content and assets are read from one bounded public source archive per project, avoiding a separate REST request for every page. A failed or incomplete discovery/build must leave the last successful deployment serving traffic. Discovery runs on every build even when the central commit did not change.
 
 The Deploy Hook URL belongs in the GitHub Actions secret `VERCEL_DEPLOY_HOOK` and the Vercel job's server environment. Never put it in a manifest, public page, or `NEXT_PUBLIC_*` variable. The hook targets this repository's `main` branch. A successful hook request means deployment was requested, not that deployment succeeded.
 
@@ -66,7 +66,7 @@ npm run dev
 npm run validate -- --manifest /absolute/path/to/project/.greyfoundry/docs.json
 ```
 
-`npm run dev` and `npm run build` discover current public sources before compiling. An optional `DOCS_GITHUB_TOKEN` can increase the GitHub API rate limit; no source-access token is required for public repositories. Discovery failures stop the build. Generated content, public asset copies and source provenance live in `.generated/` and `public/_projects/` and are not committed.
+`npm run dev` and `npm run build` discover current public sources before compiling. An optional `DOCS_GITHUB_TOKEN` can increase the GitHub API rate limit; no source-access token is required for public repositories. Store it as a Vercel sensitive variable, with read-only repository contents and metadata permissions; never use a `NEXT_PUBLIC_*` variable. Source archives are public and receive no credential. Discovery failures stop the build. Generated content, public asset copies and source provenance live in `.generated/` and `public/_projects/` and are not committed.
 
 `npm run test:browser` runs desktop and mobile tests against local test sources. Set `DOCS_TEST_FIXTURE=empty` to check the no-projects state. Test sources are forbidden in Vercel deployments. `DOCS_SOURCE_OVERRIDES` accepts a JSON object mapping a public repository's full name to an immutable commit for local/preview qualification; overrides are forbidden in production.
 
