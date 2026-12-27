@@ -1,8 +1,10 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Steps, Step } from 'fumadocs-ui/components/steps';
 import type { MDXComponents } from 'mdx/types';
 
 export function getMDXComponents(components?: MDXComponents) {
-  return { ...defaultMdxComponents, img: props => <img {...props} loading={props.loading ?? 'lazy'} />, ...components } satisfies MDXComponents;
+  return { ...defaultMdxComponents, Tabs, Tab, Steps, Step, img: props => <img {...props} loading={props.loading ?? 'lazy'} />, ...components } satisfies MDXComponents;
 }
 
 export const useMDXComponents = getMDXComponents;
