@@ -1,6 +1,6 @@
 # Shared Fumadocs portal
 
-**Status:** agreed direction; implementation pending.
+**Status:** application and importer implemented; deployment qualification in progress.
 **Updated:** 2026-12-27.
 
 This design supersedes the mixed Mintlify/GitHub Pages reverse proxy and central-registry discovery PR design. The central repository is public. Private repositories are out of scope for now.
@@ -16,6 +16,8 @@ This design supersedes the mixed Mintlify/GitHub Pages reverse proxy and central
 | Additional opted-in public repositories | Each source repo | `/{path}` and descendants |
 
 One app serves all projects directly. Source repositories do not need a separately deployed Fumadocs app. Fumadocs layout tabs/root folders provide the project switcher and isolate each sidebar. The central app owns global chrome, accessible navigation, search, metadata, and shared component versions.
+
+For the initial DNS cutover only, preserve the existing live `/diszig` Mintlify URLs through the verified `greyfoundry.mintlify.site` origin. The compatibility routes disappear automatically when Diszig's imported Fumadocs index is available. The homepage continues to list imported projects only. No additional provider sites are onboarded through this bridge.
 
 ## Build flow
 
@@ -82,7 +84,7 @@ Each project section has its own sidebar and table of contents, plus a project s
 
 ## Weekly and manual rebuilds
 
-Prefer a native **Vercel scheduled job** that invokes a small private function. The function's only job is to POST to the project's secret Deploy Hook; discovery and compilation run in the resulting build, not inside the scheduled function.
+Use a native **Vercel scheduled job** targeting the authenticated `/api/rebuild` handler. The handler's only job is to POST to the project's secret Deploy Hook; discovery and compilation run in the resulting build, not inside the scheduled handler. Requests need the `CRON_SECRET` bearer token and are rejected outside Production.
 
 Proposed expression: `17 3 * * 1`, timezone UTC. Keep the schedule name stable, enable it only for production, and verify it against the actual build output/function identifier. Current Vercel documentation calls the native mechanism Schedules; legacy Cron Jobs are also documented. Use the current supported mechanism when implementing, rather than copying an unverified legacy config.
 
@@ -101,8 +103,8 @@ Rollback means restoring the exact previously built Vercel deployment. Rebuildin
 ## Implementation order and acceptance
 
 1. [x] Create public `greyfoundry/docs` and publish the shared contract and project onboarding documentation.
-2. [ ] Scaffold one Next.js/Fumadocs app, root homepage, project switcher and project routes; pin compatible versions.
-3. [ ] Implement the public-repository importer and schema/path/content validation. Test pagination, commit pinning, no-manifest repositories, disabled manifests, collisions and incomplete scans.
+2. [x] Scaffold one Next.js/Fumadocs app, root homepage, project switcher and project routes; pin compatible versions.
+3. [x] Implement the public-repository importer and schema/path/content validation. Test pagination, commit pinning, no-manifest repositories, disabled manifests, collisions and incomplete scans.
 4. [ ] Prepare Diszig/Taviolo content through draft PRs in their source repositories. Qualify the exact draft commits in a central preview before merging source changes that would break existing hosting.
 5. [ ] Test homepage, both project sections, assets, deep-link reloads, search, canonical metadata, mobile/keyboard behavior and 404s.
 6. [ ] Connect the central Vercel project; create a main-branch Deploy Hook; configure the manual trigger and native weekly job.

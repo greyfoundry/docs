@@ -6,3 +6,10 @@ node_modules/
 .env*
 !.env.example
 docs-router-plan.md
+.scaffold/
+.qa/
+test-results/
+playwright-report/
+*.tsbuildinfo
+public/_projects/
+next-env.d.ts
