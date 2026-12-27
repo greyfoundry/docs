@@ -35,7 +35,7 @@ Only public Greyfoundry repositories participate initially. No central list of p
 
 ## Rebuild behavior
 
-- **Weekly:** a native Vercel scheduled job calls this project's private Deploy Hook; the proposed schedule is Monday at 03:17 UTC, subject to platform scheduling jitter.
+- **Weekly:** the native Vercel schedule in `vercel.json` calls this project's private Deploy Hook every Monday at 03:17 UTC, subject to platform scheduling jitter. The job needs the Production secrets below before it can successfully request a deployment.
 - **Manual:** run **Rebuild documentation** in this repository's Actions tab, selecting `main`.
 - **Central app changes:** normal Vercel Git integration builds changes to this repository.
 
