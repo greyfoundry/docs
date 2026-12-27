@@ -12,6 +12,8 @@ The content directory contains Markdown/MDX pages and Fumadocs `meta.json` navig
 
 Portable content uses plain Markdown or components supported by the shared application. Mintlify and Astro components may need conversion. Shared component mappings belong in the central implementation; repository-local TypeScript, Astro, CSS and React imports cannot be assumed to exist in the central renderer.
 
+The shared MDX map includes native Fumadocs `Cards`/`Card`, `Callout`, `Tabs`/`Tab`, and `Steps`/`Step`. Tabs use an `items` array of labels with matching `Tab` children. These components need no imports in source pages. Native HTML, including `picture`/`source`/`img`, is supported.
+
 Public assets come from `assetsDirectory` and mount at `/{path}/`. For example, `docs/public/brand/logo.svg` becomes `/diszig/brand/logo.svg` for Diszig. Page and asset URLs use the project prefix and must not collide.
 
 Migrations preserve substantive authored information and stable page paths. Compatibility exceptions, generated material, migration gaps and redirect needs should be documented in the technical review.

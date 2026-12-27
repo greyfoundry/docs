@@ -68,3 +68,19 @@ test('unknown paths return real 404s and project assets resolve', async ({ page,
     expect(asset.headers()['content-type']).toContain('image/svg+xml');
   }
 });
+
+test('portable documentation tabs support keyboard navigation', async ({ page }) => {
+  test.skip(empty);
+  await page.goto('/taviolo/guide');
+  const rootTab = page.getByRole('tab', { name: 'Repository root', exact: true });
+  const docsTab = page.getByRole('tab', { name: 'Inside docs', exact: true });
+  await expect(rootTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Run the workspace checks.', { exact: true })).toBeVisible();
+  await rootTab.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(docsTab).toBeFocused();
+  await docsTab.press('Enter');
+  await expect(docsTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Run the documentation checks.', { exact: true })).toBeVisible();
+  await expect(page.locator('.fd-step')).toHaveText(['Write a useful page.', 'Review and validate the result.']);
+});

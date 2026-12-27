@@ -19,7 +19,7 @@ export function fixtureAPI(mode = 'projects', customize = value => value) {
       { path: 'docs/public/mark.svg', type: 'blob', mode: '100644', sha: `${name}-asset`, size: 80 },
     ] };
     if (path.endsWith('-index')) return encode(`---\ntitle: ${name === 'diszig' ? 'Diszig' : 'Taviolo'}\ndescription: Local browser-test fixture.\n---\n\nA local test page for keyboard, navigation, and search checks.\n\n[Read the guide](/${name}/guide)\n`);
-    if (path.endsWith('-guide')) return encode('---\ntitle: Integration guide\ndescription: Local browser-test fixture.\n---\n\n## Documentation navigation\n\nSearchable fixture phrase: paper lanterns.\n');
+    if (path.endsWith('-guide')) return encode('---\ntitle: Integration guide\ndescription: Local browser-test fixture.\n---\n\n## Documentation navigation\n\nSearchable fixture phrase: paper lanterns.\n\n<Tabs items={["Repository root", "Inside docs"]}>\n<Tab>Run the workspace checks.</Tab>\n<Tab>Run the documentation checks.</Tab>\n</Tabs>\n\n<Steps>\n<Step>Write a useful page.</Step>\n<Step>Review and validate the result.</Step>\n</Steps>\n');
     if (path.endsWith('-asset')) return encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>');
     throw new Error(`Unexpected fixture request: ${path}`);
   };
